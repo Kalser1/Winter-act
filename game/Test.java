@@ -18,7 +18,7 @@ class Test {
         r=new Race();
         r.rng.setSeed(11);
         for(int i=0;i<6000 && !r.done();i++) {
-            for(Race.Item a:r.items) if(a.star && a.y < -30) { r.target=a.x; break; }
+            for(Race.Item a:r.items) if(a.star && a.y < 18) { r.target=a.x; break; }
             r.step(1f/60);
         }
         check(r.meters==1500 && r.lives==3 && r.stars>75);
