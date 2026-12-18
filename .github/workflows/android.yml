@@ -1,0 +1,32 @@
+name: Android release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['game/VERSION']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build and check APK
+        run: bash game/build.sh
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Publish version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat game/VERSION)
+          sha256sum WinterAct.apk > SHA256SUMS.txt
+          gh release create "v$version" WinterAct.apk SHA256SUMS.txt --target "$GITHUB_SHA" --title "ВИНТЕР АКТ $version" --notes-file game/notes.md
