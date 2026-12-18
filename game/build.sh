@@ -11,8 +11,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes"
 javac --release 8 -encoding UTF-8 -cp "$jar" -d "$work/classes" *.java
-java -cp "$work/classes" Test
-"$tools/d8" --lib "$jar" --min-api 23 --output "$work" "$work"/classes/*.class
+java -cp "$work/classes" io.github.kalser1.winteract.Test
+"$tools/d8" --lib "$jar" --min-api 23 --output "$work" "$work"/classes/io/github/kalser1/winteract/{Main,Race}*.class
 "$tools/aapt2" compile --dir res -o "$work/res.zip"
 "$tools/aapt2" link -o "$work/base.apk" -I "$jar" --manifest AndroidManifest.xml --version-name "$(cat VERSION)" --version-code 1 "$work/res.zip"
 zip -qj "$work/base.apk" "$work/classes.dex"
